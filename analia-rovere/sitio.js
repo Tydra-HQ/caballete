@@ -8,6 +8,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const url = (u) => !u ? '' : /^https?:/.test(u) ? u : '../' + u.replace(/^\.?\//, '');
 const ORDEN = ['Rostros', 'El cuerpo', 'Árboles y pájaros'];
+const NOMBRE = { 'Rostros': 'Retrato', 'El cuerpo': 'Figura humana', 'Árboles y pájaros': 'Naturaleza' };
+const tema = (t) => NOMBRE[t] || t || '';
 let artista = null, obras = [], cuentas = {}, filtro = '', actual = -1, visibles = [];
 
 function aviso(t) { const a = $('[data-aviso]'); a.textContent = t; a.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => { a.hidden = true; }, 3200); }
@@ -31,15 +33,15 @@ async function cargar() {
 function pintarFiltros() {
   const temas = ORDEN.filter((t) => obras.some((o) => o.serie === t));
   const caja = $('[data-filtros]');
-  caja.innerHTML = [['', 'Todas'], ...temas.map((t) => [t, t])].map(([v, l]) => `<button class="chip" type="button" data-f="${esc(v)}" aria-pressed="${v === filtro}">${esc(l)}</button>`).join('');
+  caja.innerHTML = [['', 'Todas'], ...temas.map((t) => [t, tema(t)])].map(([v, l]) => `<button class="chip" type="button" data-f="${esc(v)}" aria-pressed="${v === filtro}">${esc(l)}</button>`).join('');
   caja.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { filtro = b.dataset.f; pintarFiltros(); pintarGrilla(); });
 }
 
 function pintarGrilla() {
   visibles = obras.filter((o) => !filtro || o.serie === filtro);
   $('[data-grilla]').innerHTML = visibles.map((o, i) => `<button class="pieza aparece" type="button" data-i="${i}" aria-label="Ver ${esc(o.titulo)}">
-      <span class="marco"><img src="${esc(url(o.miniatura_url || o.imagen_url))}" alt="${esc(o.titulo)}" loading="lazy">${cuentas[o.id] ? `<span class="burbuja">💬 ${cuentas[o.id]}</span>` : ''}</span>
-      <span class="t"><b>${esc(o.titulo)}</b><span class="tec">${esc(o.tecnica || '')}</span></span></button>`).join('') || '<p class="vacio">Todavía no hay obras en este tema.</p>';
+      <span class="marco"><img src="${esc(url(o.miniatura_url || o.imagen_url))}" alt="${esc(o.titulo)}" loading="lazy"></span>
+      <span class="t"><b>${esc(o.titulo)}</b><span class="tec">${esc(o.tecnica || '')}</span></span></button>`).join('') || '<p class="vacio">No hay obras en esta categoría.</p>';
   $('[data-grilla]').querySelectorAll('[data-i]').forEach((b) => b.onclick = () => abrir(visibles[+b.dataset.i].id));
   observar();
 }
@@ -58,7 +60,7 @@ function mostrar() {
   const o = visibles[actual];
   const img = $('[data-v-img]', visor);
   img.src = url(o.imagen_url); img.alt = `${o.titulo}, de Analía Rovere`;
-  $('[data-v-tema]', visor).textContent = o.serie || 'Obra';
+  $('[data-v-tema]', visor).textContent = tema(o.serie) || 'Obra';
   $('[data-v-titulo]', visor).textContent = o.titulo;
   $('[data-v-ficha]', visor).textContent = ficha(o);
   history.replaceState(null, '', '#obra-' + o.id);
@@ -67,14 +69,14 @@ function mostrar() {
 }
 async function cargarComentarios(id) {
   const lista = $('[data-v-lista]', visor);
-  lista.innerHTML = '<li class="sin-com" style="background:none;padding:0">Cargando…</li>';
+  lista.innerHTML = '<li class="sin-com">Cargando…</li>';
   const { data, error } = await sb.from('comentarios').select('id,nombre,texto,creado').eq('obra_id', id).order('creado', { ascending: true });
   if (visibles[actual]?.id !== id) return;
   const n = (data || []).length;
   $('[data-v-cuenta]', visor).textContent = n ? `(${n})` : '';
-  lista.innerHTML = error ? '<li class="sin-com" style="background:none;padding:0">No se pudieron cargar los comentarios.</li>'
+  lista.innerHTML = error ? '<li class="sin-com">No se pudieron cargar los comentarios.</li>'
     : n ? data.map((c) => `<li><b>${esc(c.nombre)}</b><time datetime="${esc(c.creado)}">${new Date(c.creado).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })}</time><p>${esc(c.texto)}</p></li>`).join('')
-    : '<li class="sin-com" style="background:none;padding:0">Todavía nadie comentó esta obra. ¡Sé la primera persona!</li>';
+    : '<li class="sin-com">Aún no hay comentarios.</li>';
 }
 function mover(d) { if (!visibles.length) return; actual = (actual + d + visibles.length) % visibles.length; mostrar(); }
 $('[data-prev]', visor).onclick = () => mover(-1);
@@ -91,7 +93,7 @@ $('.visor-img', visor).addEventListener('pointerdown', (e) => { sx = e.clientX; 
 $('.visor-img', visor).addEventListener('pointerup', (e) => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) mover(dx < 0 ? 1 : -1); });
 $('[data-v-consultar]', visor).onclick = () => {
   const o = visibles[actual]; visor.close();
-  const m = $('#c-msg'); if (!m.value.trim()) m.value = `Hola Analía, me encantó «${o.titulo}». `;
+  const m = $('#c-msg'); if (!m.value.trim()) m.value = `Consulta sobre la obra «${o.titulo}». `;
 };
 try { $('#v-nombre').value = localStorage.getItem('ar-nombre') || ''; } catch {}
 $('[data-v-form]', visor).onsubmit = async (e) => {
@@ -99,16 +101,16 @@ $('[data-v-form]', visor).onsubmit = async (e) => {
   const err = $('[data-v-error]', visor); err.hidden = true;
   if ($('[data-trampa]', visor).value) return;
   const nombre = $('#v-nombre').value.trim(), texto = $('#v-texto').value.trim();
-  if (!nombre || !texto) { err.hidden = false; err.textContent = 'Escribí tu nombre y tu comentario.'; return; }
+  if (!nombre || !texto) { err.hidden = false; err.textContent = 'Por favor, complete su nombre y el comentario.'; return; }
   const b = e.submitter; b.disabled = true;
   const o = visibles[actual];
   const { error } = await sb.from('comentarios').insert({ obra_id: o.id, nombre, texto });
   b.disabled = false;
-  if (error) { err.hidden = false; err.textContent = 'No se pudo publicar. Probá de nuevo en un momento.'; return; }
+  if (error) { err.hidden = false; err.textContent = 'No se pudo publicar el comentario. Intente nuevamente en unos minutos.'; return; }
   try { localStorage.setItem('ar-nombre', nombre); } catch {}
   $('#v-texto').value = '';
   cuentas[o.id] = (cuentas[o.id] || 0) + 1;
-  aviso('¡Gracias! Tu comentario ya está publicado.');
+  aviso('Gracias. Su comentario fue publicado.');
   cargarComentarios(o.id); pintarGrilla();
 };
 
@@ -120,14 +122,14 @@ $('[data-contacto]').onsubmit = async (e) => {
   e.preventDefault();
   const f = e.target, err = $('[data-error]', f); err.hidden = true;
   const nombre = f.nombre.value.trim(), email = f.email.value.trim(), mensaje = f.mensaje.value.trim();
-  if (!nombre || !/^\S+@\S+\.\S+$/.test(email) || !mensaje) { err.hidden = false; err.textContent = 'Completá tu nombre, un email válido y el mensaje.'; return; }
-  if (!artista) { err.hidden = false; err.textContent = 'No se pudo enviar ahora. Probá en un momento.'; return; }
+  if (!nombre || !/^\S+@\S+\.\S+$/.test(email) || !mensaje) { err.hidden = false; err.textContent = 'Por favor, complete su nombre, un correo electrónico válido y el mensaje.'; return; }
+  if (!artista) { err.hidden = false; err.textContent = 'No se pudo enviar el mensaje. Intente nuevamente en unos minutos.'; return; }
   const b = e.submitter; b.disabled = true;
   const id = crypto.randomUUID();
   const { error } = await sb.from('consultas').insert({ id, artista_id: artista.id, nombre, email, mensaje });
-  if (error) { b.disabled = false; err.hidden = false; err.textContent = 'No se pudo enviar. Revisá los datos y probá de nuevo.'; return; }
+  if (error) { b.disabled = false; err.hidden = false; err.textContent = 'No se pudo enviar el mensaje. Revise los datos e intente nuevamente.'; return; }
   sb.functions.invoke('avisar-consulta', { body: { id } }).catch(() => {});
-  f.innerHTML = `<div class="gracias"><h3>¡Mensaje enviado!</h3><p style="margin:0">Analía lo recibe por email y te responde a ${esc(email)}.</p></div>`;
+  f.innerHTML = `<div class="gracias"><h3>Mensaje enviado</h3><p style="margin:0">Gracias por escribir. La respuesta llegará a ${esc(email)}.</p></div>`;
 };
 
 /* animación de entrada */
@@ -137,7 +139,7 @@ function observar() {
   io = io || new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('visto'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('.aparece:not(.visto)').forEach((el) => io.observe(el));
 }
-document.querySelectorAll('.tema, .muestra, .taller, .paleta').forEach((el) => el.classList.add('aparece'));
+document.querySelectorAll('.temas > div, .expos li, .expo-foto').forEach((el) => el.classList.add('aparece'));
 observar();
 cargar();
 })();

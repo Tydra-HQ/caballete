@@ -15,7 +15,8 @@ let artista = null, obras = [], cuentas = {}, filtro = '', actual = -1, visibles
 function aviso(t) { const a = $('[data-aviso]'); a.textContent = t; a.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => { a.hidden = true; }, 3200); }
 function ficha(o) {
   const med = o.alto && o.ancho ? `${+o.alto} × ${+o.ancho} cm` : '';
-  return [o.tecnica + (o.soporte ? ' sobre ' + o.soporte.toLowerCase() : ''), med, o.anio].filter(Boolean).join(' · ');
+  const tec = o.tecnica ? o.tecnica + (o.soporte ? ' sobre ' + o.soporte.toLowerCase() : '') : '';
+  return [tec, o.anio, med].filter(Boolean).join(' · ');
 }
 
 async function cargar() {
@@ -26,11 +27,12 @@ async function cargar() {
   obras = ro.data || [];
   const rc = await sb.from('comentarios').select('obra_id').in('obra_id', obras.map((o) => o.id));
   cuentas = {}; (rc.data || []).forEach((c) => { cuentas[c.obra_id] = (cuentas[c.obra_id] || 0) + 1; });
-  pintarFiltros(); pintarGrilla();
+  pintarGrilla();
   const m = location.hash.match(/^#obra-([0-9a-f-]{36})$/); if (m) abrir(m[1]);
 }
 
 function pintarFiltros() {
+  if (!$('[data-filtros]')) return; // categorías ocultas por ahora; se conservan en la base
   const temas = ORDEN.filter((t) => obras.some((o) => o.serie === t));
   const caja = $('[data-filtros]');
   caja.innerHTML = [['', 'Todas'], ...temas.map((t) => [t, tema(t)])].map(([v, l]) => `<button class="chip" type="button" data-f="${esc(v)}" aria-pressed="${v === filtro}">${esc(l)}</button>`).join('');
@@ -41,7 +43,7 @@ function pintarGrilla() {
   visibles = obras.filter((o) => !filtro || o.serie === filtro);
   $('[data-grilla]').innerHTML = visibles.map((o, i) => `<button class="pieza aparece" type="button" data-i="${i}" aria-label="Ver ${esc(o.titulo)}">
       <span class="marco"><img src="${esc(url(o.miniatura_url || o.imagen_url))}" alt="${esc(o.titulo)}" loading="lazy"></span>
-      <span class="t"><b>${esc(o.titulo)}</b><span class="tec">${esc(o.tecnica || '')}</span></span></button>`).join('') || '<p class="vacio">No hay obras en esta categoría.</p>';
+      <span class="t"><b>${esc(o.titulo)}</b><span class="tec">${esc(ficha(o))}</span></span></button>`).join('') || '<p class="vacio">No hay obras en esta categoría.</p>';
   $('[data-grilla]').querySelectorAll('[data-i]').forEach((b) => b.onclick = () => abrir(visibles[+b.dataset.i].id));
   observar();
 }
@@ -50,7 +52,7 @@ function pintarGrilla() {
 const visor = $('[data-visor]');
 function abrir(id) {
   const i = visibles.findIndex((o) => o.id === id);
-  if (i < 0) { filtro = ''; pintarFiltros(); pintarGrilla(); }
+  if (i < 0) { filtro = ''; pintarGrilla(); }
   actual = visibles.findIndex((o) => o.id === id);
   if (actual < 0) return;
   mostrar();
@@ -60,7 +62,6 @@ function mostrar() {
   const o = visibles[actual];
   const img = $('[data-v-img]', visor);
   img.src = url(o.imagen_url); img.alt = `${o.titulo}, de Analía Rovere`;
-  $('[data-v-tema]', visor).textContent = tema(o.serie) || 'Obra';
   $('[data-v-titulo]', visor).textContent = o.titulo;
   $('[data-v-ficha]', visor).textContent = ficha(o);
   history.replaceState(null, '', '#obra-' + o.id);
@@ -139,7 +140,7 @@ function observar() {
   io = io || new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('visto'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('.aparece:not(.visto)').forEach((el) => io.observe(el));
 }
-document.querySelectorAll('.temas > div, .expos li, .expo-foto').forEach((el) => el.classList.add('aparece'));
+document.querySelectorAll('.texto-mirada, .expos li, .expo-foto').forEach((el) => el.classList.add('aparece'));
 observar();
 cargar();
 })();

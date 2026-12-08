@@ -15,14 +15,14 @@ const COMENTARIOS = false;
 // Orden curado de la galería (alterna temas, colores y formatos). Las obras nuevas se agregan al final.
 const ORDEN_OBRAS = [
   'e9659483-a3fd-46ae-b1b4-89625613c257', // Retrato con manto naranja
-  'fd0286bb-33b8-4fed-acf6-ec2252c1b62f', // Mar
+  'b67a615c-7982-4b28-8d66-755caa29f3df', // El lector
   '07e6ac49-797c-41a9-bfdf-9a7c975d4596', // Raíces
   '900f3004-39f5-4d6c-8d16-cf7496655cd9', // Figura sobre amarillo
   '9074cd2e-add2-47a5-8bb9-3795acbbd4ab', // Retrato de anciana
   '8a4e9481-7424-41bf-b796-b0eee77e4500', // Benteveo
   '245d6d30-32e7-4b57-b70c-3306637f4fde', // Manos
   '135b7ebd-a100-419f-a849-28b24bee3035', // Figura en azul y ocre
-  'b67a615c-7982-4b28-8d66-755caa29f3df', // El lector (ya está en la portada: va al final)
+  'fd0286bb-33b8-4fed-acf6-ec2252c1b62f', // Mar (ya está en la portada: va al final)
 ];
 let artista = null, obras = [], cuentas = {}, filtro = '', actual = -1, visibles = [];
 

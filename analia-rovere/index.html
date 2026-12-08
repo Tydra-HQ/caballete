@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="sitio.css?v=6">
+<link rel="stylesheet" href="sitio.css?v=7">
 </head>
 <body>
 <a class="saltar" href="#obra">Ir a las obras</a>
@@ -22,7 +22,7 @@
     <nav aria-label="Secciones">
       <a href="#obra">Obras</a>
       <a href="#mirada">La mirada<span class="largo"> y la pintura</span></a>
-      <a href="#exposiciones">Exposiciones</a>
+      <a href="#trayectoria">Trayectoria<span class="largo"> artística</span></a>
       <a href="#contacto">Contacto</a>
     </nav>
   </div>
@@ -67,16 +67,20 @@
     </div>
   </section>
 
-  <section class="seccion" id="exposiciones">
-    <div class="ancho angosto">
-      <header class="sec-cab"><h2>Exposiciones</h2></header>
-      <!-- Cada exposición es un <article class="expo">. Para sumar una nueva, copiar un bloque arriba de todo (orden cronológico inverso). Fotos y publicación son opcionales. -->
+  <section class="seccion" id="trayectoria">
+    <div class="ancho trayectoria">
+      <header class="sec-cab"><h2>Trayectoria artística</h2></header>
+      <p class="intro tray-intro">Su formación artística se desarrolló en talleres de reconocidos maestros de la pintura y en espacios de clínica de obra. Desde 2006 participa en exposiciones individuales y colectivas.</p>
+      <!-- Cada antecedente es un <article class="expo"> (agregar "expo-ind" si es individual), en orden cronológico inverso.
+           Si el año se repite, usar <p class="expo-anio"><span class="sr">AÑO</span></p>. Fotos y publicación son opcionales. -->
       <div class="expos">
-        <article class="expo">
+        <article class="expo expo-ind">
           <p class="expo-anio">2026</p>
           <div class="expo-cuerpo">
             <h3 class="expo-titulo">Más allá de la orilla</h3>
-            <p class="expo-datos">Colegio de Abogados de San Isidro<br>Septiembre de 2026</p>
+            <p class="expo-dato"><span class="expo-tipo">Exposición individual</span></p>
+            <p class="expo-dato">Colegio de Abogados de San Isidro</p>
+            <p class="expo-dato">Septiembre</p>
             <div class="expo-fotos">
               <figure><img src="../img/seed/sala-pared.jpg" alt="Obras de Analía Rovere en la sala del Colegio de Abogados de San Isidro" loading="lazy" width="1565" height="498"></figure>
               <figure><img src="../img/seed/sala-general.jpg" alt="Vista general de la sala durante la exposición" loading="lazy" width="945" height="500"></figure>
@@ -84,11 +88,83 @@
             <p class="expo-pub"><span class="expo-pub-et">Publicación</span><a href="https://www.casi.com.ar/CULTURA211" target="_blank" rel="noopener">La carne como testimonio: la pintura de Analía Rovere<span class="ext" aria-hidden="true"> ↗</span></a><span class="expo-pub-fuente">Colegio de Abogados de San Isidro</span></p>
           </div>
         </article>
-        <article class="expo">
+        <article class="expo expo-ind">
           <p class="expo-anio">2022</p>
           <div class="expo-cuerpo">
             <h3 class="expo-titulo">Mattinata</h3>
-            <p class="expo-datos">30 de junio de 2022</p>
+            <p class="expo-dato"><span class="expo-tipo">Exposición individual</span></p>
+            <p class="expo-dato">30 de junio</p>
+          </div>
+        </article>
+        <article class="expo">
+          <p class="expo-anio">2016</p>
+          <div class="expo-cuerpo">
+            <h3 class="expo-titulo">Patrimonio de nuestro museo</h3>
+            <p class="expo-dato">Casa de la Cultura – Museo Quirós</p>
+            <p class="expo-dato">Gualeguay, Entre Ríos</p>
+            <p class="expo-dato">Exhibición de la obra <i>Yugo</i>, integrante del patrimonio del museo.</p>
+            <p class="expo-pub"><span class="expo-pub-et">Publicación</span><a href="https://www.diariodebatepregon.com/locales/exposicion-patrimonio-nuestro-museo-n20754" target="_blank" rel="noopener">Exposición «Patrimonio de Nuestro Museo»<span class="ext" aria-hidden="true"> ↗</span></a><span class="expo-pub-fuente">El Debate Pregón, 15 de enero de 2016</span></p>
+          </div>
+        </article>
+        <article class="expo">
+          <p class="expo-anio">2014</p>
+          <div class="expo-cuerpo">
+            <h3 class="expo-titulo">Trascender más allá del mundo dado</h3>
+            <p class="expo-dato"><span class="expo-tipo">Exposición bipersonal</span></p>
+            <p class="expo-dato">Galería de Arte del CCR, Buenos Aires</p>
+            <p class="expo-dato">Octubre</p>
+            <p class="expo-dato">Curaduría: Laura Fernández.</p>
+          </div>
+        </article>
+        <article class="expo">
+          <p class="expo-anio"><span class="sr">2014</span></p>
+          <div class="expo-cuerpo">
+            <h3 class="expo-titulo">Emerger más allá del mundo dado</h3>
+            <p class="expo-dato"><span class="expo-tipo">Exposición bipersonal</span></p>
+            <p class="expo-dato">Club Social de Gualeguay, Entre Ríos</p>
+            <p class="expo-dato">Agosto</p>
+            <p class="expo-pub"><span class="expo-pub-et">Publicación</span><a href="https://www.diariodebatepregon.com/locales/club-social-habilitan-hoy-la-muestra-emerger-mas-alla-del-mundo-dado-n9230" target="_blank" rel="noopener">Club Social: habilitan hoy la muestra «Emerger más allá del mundo dado»<span class="ext" aria-hidden="true"> ↗</span></a><span class="expo-pub-fuente">El Debate Pregón, 2 de agosto de 2014</span></p>
+          </div>
+        </article>
+        <article class="expo">
+          <p class="expo-anio"><span class="sr">2014</span></p>
+          <div class="expo-cuerpo">
+            <h3 class="expo-titulo">Opresión</h3>
+            <p class="expo-dato">Buenos Aires</p>
+          </div>
+        </article>
+        <article class="expo expo-ind">
+          <p class="expo-anio">2010</p>
+          <div class="expo-cuerpo">
+            <h3 class="expo-titulo">Diálogos</h3>
+            <p class="expo-dato"><span class="expo-tipo">Exposición individual</span></p>
+            <p class="expo-dato">Sociedad Española de San Isidro</p>
+          </div>
+        </article>
+        <article class="expo expo-ind">
+          <p class="expo-anio">2009</p>
+          <div class="expo-cuerpo">
+            <h3 class="expo-titulo">Nostalgia de infancia</h3>
+            <p class="expo-dato"><span class="expo-tipo">Exposición individual</span></p>
+            <p class="expo-dato">Casa de Cultura Quirós</p>
+            <p class="expo-dato">Gualeguay, Entre Ríos</p>
+          </div>
+        </article>
+        <article class="expo">
+          <p class="expo-anio">2008</p>
+          <div class="expo-cuerpo">
+            <h3 class="expo-titulo">Pasión X Tres</h3>
+            <p class="expo-dato"><span class="expo-tipo">Exposición colectiva de tres artistas</span></p>
+            <p class="expo-dato">Galería de Arte Alejandra Perotti</p>
+            <p class="expo-dato">Colegiales, Buenos Aires</p>
+          </div>
+        </article>
+        <article class="expo">
+          <p class="expo-anio">2006</p>
+          <div class="expo-cuerpo">
+            <h3 class="expo-titulo sin-titulo">Exposición colectiva</h3>
+            <p class="expo-dato">Asociación Dante Alighieri</p>
+            <p class="expo-dato">Buenos Aires</p>
           </div>
         </article>
       </div>

@@ -1,4 +1,4 @@
-/* Sitio de Analía Rovere — lee obras y comentarios de Caballete (Supabase) */
+/* Sitio de Analía Rovere — lee obras (y, si se habilitan, comentarios) de Caballete (Supabase) */
 (() => {
 'use strict';
 const SLUG = 'analia-rovere';
@@ -10,6 +10,20 @@ const url = (u) => !u ? '' : /^https?:/.test(u) ? u : '../' + u.replace(/^\.?\//
 const ORDEN = ['Rostros', 'El cuerpo', 'Árboles y pájaros'];
 const NOMBRE = { 'Rostros': 'Retrato', 'El cuerpo': 'Figura humana', 'Árboles y pájaros': 'Naturaleza' };
 const tema = (t) => NOMBRE[t] || t || '';
+// Comentarios públicos: ocultos por ahora. Para volver a mostrarlos, poner true (los datos se conservan).
+const COMENTARIOS = false;
+// Orden curado de la galería (alterna temas, colores y formatos). Las obras nuevas se agregan al final.
+const ORDEN_OBRAS = [
+  'e9659483-a3fd-46ae-b1b4-89625613c257', // Retrato con manto naranja
+  'fd0286bb-33b8-4fed-acf6-ec2252c1b62f', // Mar
+  '07e6ac49-797c-41a9-bfdf-9a7c975d4596', // Raíces
+  '900f3004-39f5-4d6c-8d16-cf7496655cd9', // Figura sobre amarillo
+  '9074cd2e-add2-47a5-8bb9-3795acbbd4ab', // Retrato de anciana
+  '8a4e9481-7424-41bf-b796-b0eee77e4500', // Benteveo
+  '245d6d30-32e7-4b57-b70c-3306637f4fde', // Manos
+  '135b7ebd-a100-419f-a849-28b24bee3035', // Figura en azul y ocre
+  'b67a615c-7982-4b28-8d66-755caa29f3df', // El lector (ya está en la portada: va al final)
+];
 let artista = null, obras = [], cuentas = {}, filtro = '', actual = -1, visibles = [];
 
 function aviso(t) { const a = $('[data-aviso]'); a.textContent = t; a.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => { a.hidden = true; }, 3200); }
@@ -21,12 +35,15 @@ function ficha(o) {
 
 async function cargar() {
   const ra = await sb.from('artistas').select('id,nombre,slug,instagram').eq('slug', SLUG).maybeSingle();
-  if (ra.error || !ra.data) { $('[data-grilla]').innerHTML = '<p class="vacio">No pudimos cargar las obras en este momento.</p>'; return; }
+  if (ra.error || !ra.data) { $('[data-grilla]').innerHTML = '<p class="vacio">No se pudieron cargar las obras en este momento.</p>'; return; }
   artista = ra.data;
   const ro = await sb.from('obras_publicas').select('*').eq('artista_id', artista.id).order('creada', { ascending: false });
-  obras = ro.data || [];
-  const rc = await sb.from('comentarios').select('obra_id').in('obra_id', obras.map((o) => o.id));
-  cuentas = {}; (rc.data || []).forEach((c) => { cuentas[c.obra_id] = (cuentas[c.obra_id] || 0) + 1; });
+  const pos = (o) => { const k = ORDEN_OBRAS.indexOf(o.id); return k < 0 ? ORDEN_OBRAS.length : k; };
+  obras = (ro.data || []).map((o, k) => [o, k]).sort((a, b) => pos(a[0]) - pos(b[0]) || a[1] - b[1]).map(([o]) => o);
+  if (COMENTARIOS) {
+    const rc = await sb.from('comentarios').select('obra_id').in('obra_id', obras.map((o) => o.id));
+    cuentas = {}; (rc.data || []).forEach((c) => { cuentas[c.obra_id] = (cuentas[c.obra_id] || 0) + 1; });
+  }
   pintarGrilla();
   const m = location.hash.match(/^#obra-([0-9a-f-]{36})$/); if (m) abrir(m[1]);
 }
@@ -39,12 +56,20 @@ function pintarFiltros() {
   caja.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { filtro = b.dataset.f; pintarFiltros(); pintarGrilla(); });
 }
 
+const grilla = $('[data-grilla]');
+const columnas = () => innerWidth < 640 ? 1 : innerWidth < 1000 ? 2 : 3;
+addEventListener('resize', () => { if (obras.length && +grilla.dataset.cols !== columnas()) pintarGrilla(); });
 function pintarGrilla() {
   visibles = obras.filter((o) => !filtro || o.serie === filtro);
-  $('[data-grilla]').innerHTML = visibles.map((o, i) => `<button class="pieza aparece" type="button" data-i="${i}" aria-label="Ver ${esc(o.titulo)}">
+  const n = columnas(); grilla.dataset.cols = n;
+  const pieza = (o, i) => { const f = ficha(o); return `<button class="pieza aparece" type="button" data-i="${i}" aria-label="Ver ${esc(o.titulo)}">
       <span class="marco"><img src="${esc(url(o.miniatura_url || o.imagen_url))}" alt="${esc(o.titulo)}" loading="lazy"></span>
-      <span class="t"><b>${esc(o.titulo)}</b><span class="tec">${esc(ficha(o))}</span></span></button>`).join('') || '<p class="vacio">No hay obras en esta categoría.</p>';
-  $('[data-grilla]').querySelectorAll('[data-i]').forEach((b) => b.onclick = () => abrir(visibles[+b.dataset.i].id));
+      <span class="t"><b>${esc(o.titulo)}</b>${f ? `<span class="tec">${esc(f)}</span>` : ''}</span></button>`; };
+  // columnas que se llenan en orden de lectura (izquierda a derecha), conservando la proporción de cada obra
+  const cols = Array.from({ length: n }, () => []);
+  visibles.forEach((o, i) => cols[i % n].push(pieza(o, i)));
+  grilla.innerHTML = visibles.length ? cols.map((c) => `<div class="col">${c.join('')}</div>`).join('') : '';
+  grilla.querySelectorAll('[data-i]').forEach((b) => b.onclick = () => abrir(visibles[+b.dataset.i].id));
   observar();
 }
 
@@ -66,8 +91,9 @@ function mostrar() {
   $('[data-v-ficha]', visor).textContent = ficha(o);
   history.replaceState(null, '', '#obra-' + o.id);
   $('[data-v-error]', visor).hidden = true;
-  cargarComentarios(o.id);
+  if (COMENTARIOS) cargarComentarios(o.id);
 }
+if (COMENTARIOS) $('[data-comentarios]').hidden = false;
 async function cargarComentarios(id) {
   const lista = $('[data-v-lista]', visor);
   lista.innerHTML = '<li class="sin-com">Cargando…</li>';
@@ -102,16 +128,16 @@ $('[data-v-form]', visor).onsubmit = async (e) => {
   const err = $('[data-v-error]', visor); err.hidden = true;
   if ($('[data-trampa]', visor).value) return;
   const nombre = $('#v-nombre').value.trim(), texto = $('#v-texto').value.trim();
-  if (!nombre || !texto) { err.hidden = false; err.textContent = 'Por favor, complete su nombre y el comentario.'; return; }
+  if (!nombre || !texto) { err.hidden = false; err.textContent = 'Faltan el nombre o el comentario.'; return; }
   const b = e.submitter; b.disabled = true;
   const o = visibles[actual];
   const { error } = await sb.from('comentarios').insert({ obra_id: o.id, nombre, texto });
   b.disabled = false;
-  if (error) { err.hidden = false; err.textContent = 'No se pudo publicar el comentario. Intente nuevamente en unos minutos.'; return; }
+  if (error) { err.hidden = false; err.textContent = 'No se pudo publicar el comentario. Conviene intentarlo de nuevo en unos minutos.'; return; }
   try { localStorage.setItem('ar-nombre', nombre); } catch {}
   $('#v-texto').value = '';
   cuentas[o.id] = (cuentas[o.id] || 0) + 1;
-  aviso('Gracias. Su comentario fue publicado.');
+  aviso('Gracias. El comentario fue publicado.');
   cargarComentarios(o.id); pintarGrilla();
 };
 
@@ -123,14 +149,14 @@ $('[data-contacto]').onsubmit = async (e) => {
   e.preventDefault();
   const f = e.target, err = $('[data-error]', f); err.hidden = true;
   const nombre = f.nombre.value.trim(), email = f.email.value.trim(), mensaje = f.mensaje.value.trim();
-  if (!nombre || !/^\S+@\S+\.\S+$/.test(email) || !mensaje) { err.hidden = false; err.textContent = 'Por favor, complete su nombre, un correo electrónico válido y el mensaje.'; return; }
-  if (!artista) { err.hidden = false; err.textContent = 'No se pudo enviar el mensaje. Intente nuevamente en unos minutos.'; return; }
+  if (!nombre || !/^\S+@\S+\.\S+$/.test(email) || !mensaje) { err.hidden = false; err.textContent = 'Faltan datos: nombre, un correo electrónico válido y el mensaje.'; return; }
+  if (!artista) { err.hidden = false; err.textContent = 'No se pudo enviar el mensaje. Conviene intentarlo de nuevo en unos minutos.'; return; }
   const b = e.submitter; b.disabled = true;
   const id = crypto.randomUUID();
   const { error } = await sb.from('consultas').insert({ id, artista_id: artista.id, nombre, email, mensaje });
-  if (error) { b.disabled = false; err.hidden = false; err.textContent = 'No se pudo enviar el mensaje. Revise los datos e intente nuevamente.'; return; }
+  if (error) { b.disabled = false; err.hidden = false; err.textContent = 'No se pudo enviar el mensaje. Conviene revisar los datos e intentarlo de nuevo.'; return; }
   sb.functions.invoke('avisar-consulta', { body: { id } }).catch(() => {});
-  f.innerHTML = `<div class="gracias"><h3>Mensaje enviado</h3><p style="margin:0">Gracias por escribir. La respuesta llegará a ${esc(email)}.</p></div>`;
+  f.innerHTML = `<div class="gracias"><h3>Mensaje enviado</h3><p style="margin:0">Gracias. La respuesta llegará a ${esc(email)}.</p></div>`;
 };
 
 /* animación de entrada */
@@ -140,7 +166,7 @@ function observar() {
   io = io || new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('visto'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('.aparece:not(.visto)').forEach((el) => io.observe(el));
 }
-document.querySelectorAll('.texto-mirada, .expos li, .expo-foto').forEach((el) => el.classList.add('aparece'));
+document.querySelectorAll('.texto-mirada, .expo').forEach((el) => el.classList.add('aparece'));
 observar();
 cargar();
 })();

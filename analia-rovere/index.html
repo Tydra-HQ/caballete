@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="sitio.css?v=3">
+<link rel="stylesheet" href="sitio.css?v=4">
 </head>
 <body>
 <a class="saltar" href="#obra">Ir a las obras</a>
@@ -21,7 +21,7 @@
     <a class="firma" href="#inicio">Analía Rovere</a>
     <nav aria-label="Secciones">
       <a href="#obra">Obras</a>
-      <a href="#mirada">La mirada y la pintura</a>
+      <a href="#mirada">La mirada<span class="largo"> y la pintura</span></a>
       <a href="#exposiciones">Exposiciones</a>
       <a href="#contacto">Contacto</a>
     </nav>
@@ -39,7 +39,7 @@
         <a class="enlace" href="#obra">Ver las obras</a>
       </div>
       <figure class="portada-obra">
-        <img src="../img/seed/lector.jpg" alt="El lector, pastel de Analía Rovere">
+        <img src="../img/seed/lector.jpg" alt="El lector, pastel de Analía Rovere" width="718" height="958" fetchpriority="high">
         <figcaption><i>El lector</i>, pastel</figcaption>
       </figure>
     </div>
@@ -70,32 +70,35 @@
   <section class="seccion" id="exposiciones">
     <div class="ancho angosto">
       <header class="sec-cab"><h2>Exposiciones</h2></header>
-      <ul class="expos">
-        <li>
-          <span class="anio">2026</span>
-          <div>
-            <p class="expo-nombre">Colegio de Abogados de San Isidro</p>
-            <p class="expo-dato">Septiembre de 2026. San Isidro, Buenos Aires.</p>
-            <a class="expo-ref" href="https://www.casi.com.ar/CULTURA211" target="_blank" rel="noopener">Nota del Colegio de Abogados de San Isidro <span aria-hidden="true">↗</span></a>
+      <!-- Cada exposición es un <article class="expo">. Para sumar una nueva, copiar un bloque arriba de todo (orden cronológico inverso). Fotos y publicación son opcionales. -->
+      <div class="expos">
+        <article class="expo">
+          <p class="expo-anio">2026</p>
+          <div class="expo-cuerpo">
+            <h3 class="expo-titulo">Más allá de la orilla</h3>
+            <p class="expo-datos">Colegio de Abogados de San Isidro<br>Septiembre de 2026</p>
+            <div class="expo-fotos">
+              <figure><img src="../img/seed/sala-pared.jpg" alt="Obras de Analía Rovere en la sala del Colegio de Abogados de San Isidro" loading="lazy" width="1565" height="498"></figure>
+              <figure><img src="../img/seed/sala-general.jpg" alt="Vista general de la sala durante la exposición" loading="lazy" width="945" height="500"></figure>
+            </div>
+            <p class="expo-pub"><span class="expo-pub-et">Publicación</span><a href="https://www.casi.com.ar/CULTURA211" target="_blank" rel="noopener">La carne como testimonio: la pintura de Analía Rovere<span class="ext" aria-hidden="true"> ↗</span></a><span class="expo-pub-fuente">Colegio de Abogados de San Isidro</span></p>
           </div>
-        </li>
-      </ul>
-      <div class="expo-fotos">
-        <figure class="expo-foto">
-          <img src="../img/seed/sala-pared.jpg" alt="Obras de Analía Rovere en la sala del Colegio de Abogados de San Isidro" loading="lazy">
-        </figure>
-        <figure class="expo-foto">
-          <img src="../img/seed/sala-general.jpg" alt="Vista general de la sala con las obras de Analía Rovere" loading="lazy">
-        </figure>
+        </article>
+        <article class="expo">
+          <p class="expo-anio">2022</p>
+          <div class="expo-cuerpo">
+            <h3 class="expo-titulo">Mattinata</h3>
+            <p class="expo-datos">30 de junio de 2022</p>
+          </div>
+        </article>
       </div>
-      <p class="expo-pie">Colegio de Abogados de San Isidro, septiembre de 2026.</p>
     </div>
   </section>
 
   <section class="seccion" id="contacto">
     <div class="ancho angosto">
       <header class="sec-cab"><h2>Contacto</h2></header>
-      <p class="intro">Para consultas sobre las obras, exposiciones u otras propuestas, puedes utilizar el formulario de contacto o escribir a través de Instagram.</p>
+      <p class="intro">Consultas sobre las obras, exposiciones y otras propuestas a través del siguiente formulario o de Instagram.</p>
       <form class="form-contacto" data-contacto novalidate>
         <div class="f"><label for="c-nombre">Nombre</label><input id="c-nombre" name="nombre" required maxlength="120" autocomplete="name"></div>
         <div class="f"><label for="c-email">Correo electrónico</label><input id="c-email" name="email" type="email" required maxlength="200" autocomplete="email"></div>
@@ -127,7 +130,7 @@
       <h2 id="v-titulo" data-v-titulo></h2>
       <p class="ficha" data-v-ficha></p>
       <a class="consultar" href="#contacto" data-v-consultar>Consultar por esta obra</a>
-      <section class="comentarios" aria-labelledby="v-com">
+      <section class="comentarios" aria-labelledby="v-com" data-comentarios hidden>
         <h3 id="v-com">Comentarios <span data-v-cuenta></span></h3>
         <ol class="lista-com" data-v-lista></ol>
         <form class="form-com" data-v-form>
@@ -148,7 +151,7 @@
 
 <script src="../vendor/supabase.js"></script>
 <script src="../config.js?v=9"></script>
-<script src="sitio.js?v=3"></script>
+<script src="sitio.js?v=4"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "f1383b804b194a179f997a40113160aa"}'></script>
 </body>
 </html>

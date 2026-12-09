@@ -31,7 +31,7 @@ button,input,textarea{font:inherit;color:inherit}
 .lugar{margin:0 0 32px;color:var(--gris);font-style:italic;font-size:17px}
 .enlace{font-size:13px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid var(--tinta);padding-bottom:4px}
 .enlace:hover{color:var(--acento);border-color:var(--acento)}
-.portada-obra{margin:0;justify-self:end;width:min(100%,592px,calc((100vh - 210px) * 1.206))}
+.portada-obra{margin:0;justify-self:end;width:min(100%,592px,calc((100vh - 210px) * 1.24))}
 .portada-obra img{width:100%;height:auto;max-height:min(calc(100vh - 210px),760px);object-fit:contain;box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.08)}
 .portada-obra figcaption{margin-top:12px;font-size:15px;color:var(--gris)}
 
